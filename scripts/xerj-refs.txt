@@ -1,0 +1,19 @@
+# Reference-coding clones for pc-tasker — the machine-readable pin list.
+# Read by scripts/xerj.sh (`refs-clone`, `refs-index`, `remove`).
+# Format: pipe-separated, no tabs/spaces padding:
+#   prefix|git-url|branch|pin|sparse-paths|licence|why
+#   prefix       XERJ --prefix for this corpus (one per repo; a prefix must
+#                never be a prefix of another, or <prefix>-* sweeps both)
+#   pin          full commit SHA, or a tag (nsh: the tag flake.nix pins)
+#   sparse-paths comma-separated dirs for a blobless sparse clone, or "-"
+# Clones land in .work/ref/<repo> (gitignored, studied — never copied into
+# this repo; see AGENTS.md hard rule 3 and docs/XERJ.md). To move a pin:
+# update the SHA here, delete .work/ref/<repo>, re-run refs-clone+refs-index.
+# Licences/authorities are as recorded 2026-12-11; re-check before reuse.
+pmax-tasker-mcp|https://github.com/pmaxhogan/tasker-mcp.git|main|e45e576e2392841e6f1e2101c201fb9208aa6774|-|MIT|PLAN sections 3/5/6/10/11 shape: lossless XML DOM, catalogue spec data, generated Companion, snapshot/read-back/persisted pipeline
+nsh|https://github.com/longbridge/nsh.git|v0.9.0|v0.9.0|examples,crates/nsh-base,website/docs,docs|Apache-2.0|Our runtime at the flake-pinned tag: TSX examples, nsh/base components, nshm ext pattern, gesture/MCP/testing docs
+maptasker|https://github.com/mctinker/Map-Tasker.git|Master|831a384512e931ce657557104a60364677c44af5|maptasker/src,maptasker/assets,tests|MIT|PLAN section 5 catalogue seed tables (task_all_actions.json et al.) and section 6 roundtrip.py verifier; ElementTree re-indent is the named anti-pattern
+hermes-tasker|https://github.com/arumihsnek/hermes-tasker.git|main|ef6f99ecb30f89c42b3ac6b32f8c05145683d9a4|-|MIT|PLAN section 5: catalogue-backed typed generation, XML/graph validators, plugin Bundle-clone templates
+tasker-xml-info|https://github.com/Taskomater/Tasker-XML-Info.git|master|3f4da9350474aad056f24345e5ea9df8fb037e78|-|MIT|Tasker XML format and codes documentation (dead since 2022; constants only, predates Tasker 6.x)
+tasker-config-utils|https://github.com/Taskomater/tasker_config_utils.git|master|cc4830b03e53063b769211cd5d3258c111d08864|-|MIT|Cautionary prior art: killed by single-line collapsed autobackups (PLAN section 6); study the failure mode, never depend on it
+rmcp|https://github.com/modelcontextprotocol/rust-sdk.git|main|ad37aed6e63c03c947c58eca09a2ee3a25728794|-|Apache-2.0 new code / MIT legacy per-file|PLAN section 11 evaluate-first Rust MCP SDK: stdio and streamable-HTTP transports, tool/session semantics

@@ -22,6 +22,15 @@ target/
 capture/
 captures/
 
+# lane worktrees hosted inside this checkout (never commit a lane tree)
+.lane/
+
+# XERJ local state (docs/XERJ.md): reference clones + index journals live
+# under .work/ above; .mcp.json is written by `xerj init` with a
+# machine-absolute binary path — regenerate locally, never commit it.
+.mcp.json
+*.bak
+
 # editor / OS noise
 *.swp
 *~

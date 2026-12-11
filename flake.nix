@@ -94,6 +94,77 @@
           };
         };
 
+      # ------------------------------------------------------------------
+      # xerj (https://xerj.org) — the local search engine for reference
+      # coding (see docs/XERJ.md). Like nsh it is not in nixpkgs; upstream
+      # ships per-platform tarballs. Bump version, URL and hash together
+      # from `gh release view --repo xerj-org/xerj --json assets` (the
+      # `digest` field of the tarball asset; convert hex to SRI with
+      # `perl -MMIME::Base64 -e 'print encode_base64(pack("H*", $ARGV[0]),"")' <hex>`).
+      # x86_64-linux uses the static musl tarball (what upstream's Linux
+      # installer picks, so no library patching); aarch64-linux has no
+      # musl tarball upstream, only the gnu one, hence autoPatchelfHook
+      # there. The binary alone is useless without a node/data dir and
+      # reference clones — `scripts/xerj.sh` owns that lifecycle.
+      # ------------------------------------------------------------------
+      xerjRelease = {
+        version = "1.0.0-rc.105";
+        assets = {
+          "x86_64-linux" = {
+            url = "https://github.com/xerj-org/xerj/releases/download/v1.0.0-rc.105/xerj-1.0.0-rc.105-x86_64-unknown-linux-musl.tar.gz";
+            hash = "sha256-UpFxJOUG2dJeqg2DhsCU8YpZn90poXuMfAuy3ZuiEUQ=";
+          };
+          "aarch64-linux" = {
+            url = "https://github.com/xerj-org/xerj/releases/download/v1.0.0-rc.105/xerj-1.0.0-rc.105-aarch64-unknown-linux-gnu.tar.gz";
+            hash = "sha256-vQMU7Mukr9yR5xylcvaMgPfF08+e8D5dTL3g+rAHnG8=";
+          };
+        };
+      };
+
+      mkXerj =
+        pkgs: system:
+        let
+          asset = xerjRelease.assets.${system};
+        in
+        pkgs.stdenv.mkDerivation {
+          pname = "xerj";
+          version = xerjRelease.version;
+
+          # fetchurl (file hash = the release digest), not fetchzip: the
+          # tarball's single top directory differs per arch, so unpack
+          # into "." and glob for the binary in installPhase.
+          src = pkgs.fetchurl {
+            inherit (asset) url hash;
+          };
+
+          sourceRoot = ".";
+
+          unpackPhase = ''
+            runHook preUnpack
+            tar -xzf $src
+            runHook postUnpack
+          '';
+
+          # The aarch64 gnu binary is dynamically linked; the x86_64 musl
+          # binary is static and autoPatchelfHook would have nothing to do.
+          nativeBuildInputs = pkgs.lib.optionals (system == "aarch64-linux") [
+            pkgs.autoPatchelfHook
+          ];
+
+          installPhase = ''
+            runHook preInstall
+            install -Dm755 */xerj $out/bin/xerj
+            install -Dm644 */LICENSE $out/share/doc/xerj/LICENSE 2>/dev/null || true
+            runHook postInstall
+          '';
+
+          meta = {
+            description = "XERJ local search engine for AI agents (pinned release tarball)";
+            homepage = "https://xerj.org";
+            mainProgram = "xerj";
+          };
+        };
+
       pkgsFor = system: import nixpkgs { inherit system; };
     in
     {
@@ -104,6 +175,7 @@
         in
         {
           nsh = mkNsh pkgs system;
+          xerj = mkXerj pkgs system;
           default = self.packages.${system}.nsh;
         }
       );
@@ -121,6 +193,11 @@
             ${self.packages.${system}.nsh}/bin/nsh --version > $out
             grep -q "nsh" $out
           '';
+
+          xerj-smoke = pkgs.runCommand "pc-tasker-xerj-smoke" { } ''
+            ${self.packages.${system}.xerj}/bin/xerj --version > $out
+            grep -q "xerj" $out
+          '';
         }
       );
 
@@ -129,6 +206,7 @@
         let
           pkgs = pkgsFor system;
           nsh = self.packages.${system}.nsh;
+          xerj = self.packages.${system}.xerj;
         in
         {
           default = pkgs.mkShell {
@@ -166,6 +244,13 @@
             # facts/fixtures, never decompiled code. See AGENTS.md.
             pkgs.jadx
 
+            # --- reference coding (XERJ) ---------------------------------
+            # Local search over this repo and over shallow clones of the
+            # closest prior art (in .work/ref/, never committed). The node
+            # lifecycle, index prefixes and search-before-coding protocol
+            # live in scripts/xerj.sh + docs/XERJ.md, not in the shell hook.
+            xerj
+
             # --- everyday tools ------------------------------------------
             pkgs.git
             pkgs.jq
@@ -178,6 +263,8 @@
             echo "  nix flake check               # smoke-check the pinned nsh"
             echo "  adb devices                   # phone/emulator for transfer work"
             echo "  xmllint --format <file.prf.xml>   # inspect a Tasker export"
+            echo "  scripts/xerj.sh node-up         # XERJ node for reference coding (docs/XERJ.md)"
+            echo "  scripts/xerj.sh search nsh \"<words>\"   # search what we build against"
             echo "No app exists yet: this repo is at the wayfinder planning stage."
             echo "The map: https://github.com/Standardised-Computing/pc-tasker/issues/1"
             echo "The plan: docs/PLAN.md — read it before writing code."

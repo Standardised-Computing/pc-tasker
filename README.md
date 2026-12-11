@@ -42,6 +42,12 @@ Inside the shell you also get the Rust toolchain (the Tasker core will
 be Rust, exposed to TSX), `jadx` for the ticket-gated catalogue
 questions, and `xmllint` for inspecting Tasker XML exports.
 
+Reference coding runs on a pinned [XERJ](https://xerj.org) too: this
+repo and shallow clones of the closest prior art (nsh, tasker-mcp,
+Map-Tasker, …) are indexed locally so agents search how they solved a
+problem before writing code — protocol in
+[`docs/XERJ.md`](docs/XERJ.md), mechanics in `scripts/xerj.sh`.
+
 When the app template ticket closes, the app itself is scaffolded with
 `nsh init` and run with `nsh run` — never with Tauri or Rune; this
 project deliberately switched its native shell to NSH.
