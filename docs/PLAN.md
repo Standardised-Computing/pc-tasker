@@ -126,7 +126,7 @@ Tauri-era draft of this plan):
 | Tauri 2 shell | `nsh run` / `nsh package --target linux` |
 | Svelte 5 frontend | TSX components + signals from `nsh` |
 | Rust backend in `src-tauri` | Rust crates (§3), exposed via nshm `ext/` if mixed |
-| Monaco Editor | `nsh/base` code editor (verify by prototype) |
+| Monaco Editor | `nsh/base` code editor (proven for shell/python — see receipts below) |
 | Separate `tasker-mcp` server | MCP inside the app (§11), same crates |
 
 ### Design system: Material 3 + M3 Expressive, on two surfaces
@@ -155,6 +155,70 @@ Tauri-era draft of this plan):
   "M3 Expressive theme in NSH" prototype ticket; until it closes,
   treat this section as the contract, not a finished token table.
 
+### NSH capability receipts (research ticket #5, nsh 0.9.0, headless)
+
+Proven with scratch apps in the flake (`nsh test` 9/9 in both a TSX-only
+probe and a mixed probe with a Rust `ext/` crate; full table and
+receipts on the ticket). The constraints an implementer must design
+around — none are blockers:
+
+- **Drag-and-drop is a custom gesture engine.** `PanResponder` +
+  animated values reorder rows headlessly (`drag`/`dragAndHold`+`drop`
+  assert mid-drag state), but there is no generic drag-source/
+  drop-target API (only `DockArea` tabs, `Resizable`, OS file drop).
+  Palette→canvas, insertion lines, hit-testing (cached `measure()`
+  rects) and edge auto-scroll (`scrollTo`) are our code; nested-drop
+  behaviour is unproven until the prototype asserts it. Ship keyboard
+  move/duplicate equivalents alongside, and context menus exist
+  (`Menu.popup`/`onContextMenu`).
+- **Code editor works:** `nsh/base` `<Editor>` renders shell/Python
+  with line numbers, find/replace (`search`, `ref.replaceAll`),
+  `readOnly`, folding, diagnostics pass-through. The app supplies its
+  own find-bar UI.
+- **Subprocess & streaming:** TSX `process.run`/`spawn(lines)` works
+  under exact-name execute grants (no shell, restricted child env,
+  `cwd` must be inside an `fs.write` root, 32 children/VM). In Rust
+  ext, `Callback` is `Rc`-backed and **not `Send`** — streaming
+  callbacks and file-watch events use a channel fed by a blocking job,
+  pumped on the engine thread inside an **async** module fn
+  (`notify` crate proven end-to-end this way). Declaring capabilities
+  denies `<Window>` unless `"windows": true`.
+- **Localhost MCP server works in-process:** a Rust-thread
+  `TcpListener` on `127.0.0.1:0` answered JSON-RPC while the UI stayed
+  responsive. Full streamable HTTP (SSE/sessions) is our code on
+  tokio/axum-in-a-thread; **stdio from the packaged binary is unproven**
+  (stdout pollution, `--mcp` argv) and is a prototype-ticket item.
+  Rust ext runs outside TSX capabilities — token/session auth is ours.
+- **Dialogs & files:** TSX `Picker.pickFiles` returns bytes, not paths;
+  there is no TSX folder-picker/save-dialog/watch API. Folder/save
+  dialogs come from Rust ext (`pick_paths`, `pick_save_path` — proven
+  callable; needs one real-GUI pass). TSX `fs/promises` is capped
+  (read ≤64 MiB, write ≤8 MiB/call); Rust `std::fs` past that.
+- **M3 tokens work; accent following doesn't (yet):** a full M3 role
+  set mapped into NSH theme tokens switched exact hexes light↔dark
+  headlessly, with M3 roles kept as their own tokens. Type/shape
+  scales are manual token mappings. Light/dark follows the desktop
+  (XDG portal); there is no Linux accent-colour API — dynamic colour
+  would be custom portal/GTK → `setTheme`, an optional prototype gap.
+- **QR:** no built-in component. Proven path: Rust `qrcode` crate →
+  module matrix → TSX `<Canvas>` black-on-white, 4-module quiet zone,
+  crisp at any size. Literal `#000/#fff` only.
+- **Packaging caveat (important):** `nsh package --target linux` works
+  and produces the documented shape, but a binary built **inside
+  `nix develop` embeds nix-store RUNPATH** and will not run on stock
+  Ubuntu. Release packaging happens outside nix (stock distro, old-
+  enough glibc) — flake-built packages are for testing only. First
+  package took ~8 min (release-runner link); budget CI accordingly.
+- **Flake caveat:** nsh components (`tui`, `android`, `web`, `gpui`)
+  install next to the CLI, which is a read-only nix-store path — so
+  `--target tui` fails in this flake today. Headless `nsh test` is
+  unaffected (note: default idiom is iOS; pass `platform:"linux"` for
+  process/fs tests, and test-file `fetch` has no network stack — use a
+  Rust loopback client). Fix when a prototype needs a component.
+- **Android target is the wrong tool for the companion** (receipted:
+  needs SDK/NDK, camera is photo-only, QR scanning needs ML Kit glue)
+  — which validates the settled Kotlin/Compose companion decision.
+
 ## 3. Architecture
 
 Two rules: (1) GUI, MCP and any CLI call the **same core crates** — no
@@ -173,7 +237,7 @@ calls mutate the model through the same operations.
                 │     Built-in MCP server (§11)          │
                 │     localhost, auto-configured         │
                 └───────────────┬────────────────────────┘
-                                │  (nshm, if mixed template)
+                                │  (nshm, mixed template)
                 ┌───────────────▼────────────────────────┐
                 │  Rust core crates                      │
                 │  pc-tasker-xml      lossless XML I/O   │
@@ -420,10 +484,14 @@ aids hierarchy):
 - Undo/redo over model operations (the same operations MCP calls), so
   either front door can undo the other's change cleanly.
 
-Feasibility risk to burn down first (prototype ticket): how natural
-drag-and-drop with nesting feels in pure nsh TSX views, and whether a
-canvas or a structured list with drag-reorder is the right v1 shape.
-Prototype that before building the full editor on an assumption.
+Feasibility risk to burn down first (prototype ticket): the primitive
+works (research ticket #5: `PanResponder` reorder proven headless) but
+there is no generic drop-target API in nsh — palette→canvas,
+insertion lines, nested hit-testing and edge auto-scroll are a custom
+gesture engine we build and test (`dragAndHold` headless tests for
+mid-drag states). The prototype must assert nested drops and judge,
+with a human driving, canvas vs structured-list-with-drag-reorder as
+the v1 shape. Do not build the full editor on an assumption.
 
 ## 9. Termux Script workspace
 
@@ -542,6 +610,10 @@ no hand-edited JSON.
 - **Server:** lives in the app process (Rust core serves it; the app
   must be running — say so in the UI, and offer a headless
   `--mcp` / serve mode from the same binary for harness-only use).
+  Proven feasible in-process (loopback JSON-RPC answered while UI
+  responsive — research ticket #5); the packaged-binary stdio mode
+  (stdout must stay clean, `--mcp` argv handling) is a prototype item,
+  as is full streamable-HTTP completeness.
   Transport: stdio for harnesses that spawn servers, and/or streamable
   HTTP on **127.0.0.1 only** with a per-install token file (mode 0600)
   for harnesses that connect. Never bind a LAN interface by default.
