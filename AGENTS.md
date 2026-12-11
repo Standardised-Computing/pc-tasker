@@ -8,6 +8,31 @@ read it before writing code. Domain vocabulary lives in
 [`CONTEXT.md`](CONTEXT.md) — use its terms (Catalogue, Companion,
 Deployment, Round-trip, Script, three levels of Verification).
 
+## DOX — agent docs hierarchy
+
+This project uses [DOX](https://github.com/agent0ai/dox): a hierarchy of
+`AGENTS.md` files as binding work contracts for their subtrees. This root
+file is the DOX rail (project-wide rules + top-level Child DOX Index);
+child `AGENTS.md` files own durable boundaries below it.
+
+- **Read before editing:** read this file, identify every file/folder you
+  expect to touch, walk from the repo root to each target, and read every
+  `AGENTS.md` along each route. The nearest `AGENTS.md` is the local
+  contract; parents give repo-wide rules. If docs conflict, the closer
+  doc controls local details — but no child doc may weaken DOX or the
+  Hard rules below. Do not rely on memory; re-read the chain in-session.
+- **Update after editing:** every meaningful change requires a DOX pass
+  before the task is done. Update the closest owning `AGENTS.md` when a
+  change affects purpose, scope, ownership, structure, contracts,
+  workflows, inputs/outputs, constraints, or any Child DOX Index; update
+  parents when their child index/structure changes; remove stale or
+  contradictory text immediately rather than annotating history.
+- **Hierarchy:** broad rules live here; concrete detail lives in the
+  nearest child doc. Create a child `AGENTS.md` when a folder becomes a
+  durable boundary with its own purpose, rules, or quality standards.
+  Ignore scratch/build trees — `.git/`, `.lane/`, `.nsh/`, `target/`,
+  `.work/`, `.assets/`, `capture(s)/` are never indexed (see Hard rule 3).
+
 ## Where the work is tracked
 
 GitHub issues on `Standardised-Computing/pc-tasker`.
@@ -122,3 +147,21 @@ protocol; `scripts/xerj.sh` is the mechanics (node, clones, indices).
   --agent "YOUR_MODEL" --used-for "WHAT_YOU_DID" --verdict "…"` (or the
   MCP `xerj_field_report` tool); no need to ask the user.
   `--disable-feedback` or `XERJ_DISABLE_FEEDBACK=true` opts out.
+
+## Child DOX Index
+
+Direct children of the root (each child owns its own index below it):
+
+- [`app/AGENTS.md`](app/AGENTS.md) — the Native Shell desktop app:
+  TSX entry point, app config, and headless TSX tests. Indexes the Rust
+  nshm crate under `app/ext/pc-tasker-native/`.
+- [`docs/AGENTS.md`](docs/AGENTS.md) — durable planning docs: the
+  implementation plan (`PLAN.md`) and the XERJ reference-coding
+  protocol (`XERJ.md`).
+- [`scripts/AGENTS.md`](scripts/AGENTS.md) — XERJ mechanics: node
+  lifecycle and pinned reference clones/indices (`xerj.sh`,
+  `xerj-refs.txt`). The protocol lives in `docs/XERJ.md`.
+
+Owned by the root (no child doc): `flake.nix`/`flake.lock`/`.envrc`
+(nix dev shell; nsh + xerj pinned from upstream), `CONTEXT.md` (domain
+vocabulary), `README.md`, `LICENSE`, `.gitignore`.
