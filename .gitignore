@@ -1,0 +1,30 @@
+# nix / direnv
+.direnv/
+result
+result-*
+
+# nsh build output (nsh init writes these; .nsh/types is generated)
+.nsh/
+target/
+
+# rust build output if a mixed/Rust template is created
+/target
+
+# reverse-engineering scratch — decompiled output, APKs, captures.
+# Findings are recorded as prose/fixtures in tickets, never raw dumps here.
+# (Same rule as Standardised-Computing/scroll-stop's .work/ boundary.)
+.work/
+.assets/
+*.apk
+*.xapk
+
+# phone/device evidence — personal data, never commit
+capture/
+captures/
+
+# editor / OS noise
+*.swp
+*~
+.DS_Store
+.env
+.envrc.local

@@ -1,0 +1,74 @@
+# AGENTS.md — pc-tasker
+
+A desktop Tasker editor in **Native Shell (nsh)** — TSX UI, Rust core —
+with a drag-and-drop visual editor, a Termux script workspace, verified
+deployment to a phone running real Tasker, and a built-in MCP server.
+The full plan for implementing agents is [`docs/PLAN.md`](docs/PLAN.md);
+read it before writing code. Domain vocabulary lives in
+[`CONTEXT.md`](CONTEXT.md) — use its terms (Catalogue, Companion,
+Deployment, Round-trip, Script, three levels of Verification).
+
+## Where the work is tracked
+
+GitHub issues on `Standardised-Computing/pc-tasker`.
+[#1](https://github.com/Standardised-Computing/pc-tasker/issues/1) is the
+wayfinder **map**: destination, Decisions-so-far, fog, and the ticket
+graph. Check it before starting anything — a question you are about to
+answer may already be decided, and a closed ticket is not reopened.
+Tickets are decision tickets (`wayfinder:grilling` / `:research` /
+`:prototype` / `:task`), claimed by assignment, worked **one per
+session**. Cart before horse is the failure mode here: the map closes
+before the app is built.
+
+## Stack — settled, do not relitigate
+
+- **nsh (Native Shell, https://nsh.dev/)** is the desktop shell. Not
+  Tauri, not Rune, not Electron/webview. TSX components + signals,
+  `nsh/base` components (incl. the code editor), GTK 4 on Linux.
+- Rust core crates exposed to TSX via nshm (`ext/`) if the mixed
+  template wins — that decision is a ticket; until it closes, do not
+  scaffold `app/`.
+- Dev environment is the repo **nix flake** only: `nix develop` or
+  direnv (`.envrc`). nsh is pinned in `flake.nix` from the upstream
+  release tarball (not in nixpkgs yet). Bump version+hash together.
+
+## Build and verify
+
+```sh
+nix develop          # nsh, Rust toolchain, adb, jadx, xmllint, git, jq
+nix flake check      # smoke-checks the pinned nsh binary
+nsh --version        # CLI + runtime layout must both resolve
+```
+
+App commands (once scaffolded): `nsh check`, `nsh test`, `nsh run`,
+`nsh package --target linux`. Rust: `cargo test`. Report exact
+commands, exit statuses, and evidence for any claim — summaries are
+not evidence, especially deployment claims (see below).
+
+## Hard rules
+
+1. **Lossless editing.** Unknown Tasker Actions/fields survive
+   open→save untouched, shown as unsupported. Never parse-and-drop.
+2. **Catalogue is the only source of Action definitions**, and every
+   entry carries evidence (docs / export fixture / device verification,
+   Tasker version). No invented fields, no hardcoded Action knowledge
+   in UI or MCP code.
+3. **No full reverse-engineering.** Build the catalogue from official
+   docs/code mappings, real exports, and experiments in Tasker first.
+   `jadx` exists for specific factual gaps only (param ids, defaults,
+   enums), on ticket-gated questions. Findings are facts recorded in
+   our words; decompiled code/strings/assets never enter this repo.
+   `.work/` (gitignored) holds any RE scratch; personal exports and
+   device captures are never committed.
+4. **Verification is three levels** (static / round-trip conformance /
+   runtime on device — `CONTEXT.md`). Label every claim with its level,
+   Tasker version, and evidence. Valid XML ≠ Tasker accepts it ≠ it works.
+5. **Deployment is transactional** (backup → transfer → import → read
+   back → compare → report/rollback; `docs/PLAN.md` §10). Never report
+   success from "file copied".
+6. **MCP is built in, not bolted on.** Same core model as the GUI, no
+   GUI-only logic, auto-setup per harness inside the app, localhost
+   only. A separate installable MCP server is out of scope.
+7. **One ticket per session; update the plan when a decision changes
+   it.** If a ticket answer contradicts `docs/PLAN.md`, the ticket wins
+   and the plan is updated in the same change.
