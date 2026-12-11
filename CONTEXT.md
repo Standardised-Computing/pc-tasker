@@ -11,8 +11,8 @@ editing session that resolves a term updates this file inline.
 - **Task** — an ordered list of **Actions**, optionally with labels and
   control flow (If / Else / End If, loops, Goto). Exported as `.tsk.xml`.
 - **Scene** — a Tasker screen/dialog built from elements and bound to
-  variables. Exported as `.scn.xml`. Whether v1 edits Scenes is an open
-  wayfinder decision, not an assumption.
+  variables. Exported as `.scn.xml`. v1 includes a **full Scene editor**
+  (settled via T3 Code grilling); unknown elements stay opaque-preserved.
 - **Project (Tasker Project)** — Tasker's own grouping of Profiles, Tasks,
   Scenes and variables on the phone. Exported as `.prj.xml`. Do not confuse
   with a **pc-tasker Project** (below).
@@ -84,7 +84,9 @@ editing session that resolves a term updates this file inline.
 - **Verification (three levels)** — (1) _static_: offline XML/catalogue
   validation on the PC; (2) _conformance_: round-trip against real Tasker;
   (3) _runtime_: run test Tasks on the phone and capture results/errors.
-  "Valid XML" is only level 1.
+  "Valid XML" is only level 1. Every level-2/3 claim names its target:
+  verification **starts on an emulator** provisioned in the flake; the
+  real phone joins later and is authoritative for device-verified claims.
 
 ## Interfaces
 

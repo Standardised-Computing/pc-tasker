@@ -59,13 +59,20 @@ not evidence, especially deployment claims (see below).
    entry carries evidence (docs / export fixture / device verification,
    Tasker version). No invented fields, no hardcoded Action knowledge
    in UI or MCP code.
-3. **No full reverse-engineering.** Build the catalogue from official
-   docs/code mappings, real exports, and experiments in Tasker first.
-   `jadx` exists for specific factual gaps only (param ids, defaults,
-   enums), on ticket-gated questions. Findings are facts recorded in
-   our words; decompiled code/strings/assets never enter this repo.
-   `.work/` (gitignored) holds any RE scratch; personal exports and
-   device captures are never committed.
+3. **No full reverse-engineering — facts-only boundary (locked).**
+   Build the catalogue from official docs/code mappings, MapTasker's
+   MIT tables (vendored with attribution, provenance caveat in the
+   evidence), real exports, and GUI experiments first. Record facts in
+   our words (ids, labels, types, enums, defaults) with provenance +
+   on-device verification + Tasker version. `aapt2` string-dump
+   (labels only; Tasker strings are joaoapps' property,
+   interoperability-only) before `jadx`, and `jadx` only for a named
+   specific question stated in the ticket — never for enums/defaults
+   (GUI experiments), plugins (their params live in the plugin apps),
+   or bulk harvesting. Decompiled code/strings/layouts/assets never
+   enter this repo; `.work/` (gitignored) holds RE scratch; personal
+   exports/captures are never committed. hermes-tasker's catalogue
+   payload is unverified until checked on-device — not tier-1 evidence.
 4. **Verification is three levels** (static / round-trip conformance /
    runtime on device — `CONTEXT.md`). Label every claim with its level,
    Tasker version, and evidence. Valid XML ≠ Tasker accepts it ≠ it works.

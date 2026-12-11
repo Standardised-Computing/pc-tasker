@@ -17,8 +17,9 @@ that decides scope, the nsh app shape, the Tasker catalogue strategy
 and MCP prototypes, and the deployment/verification contract. Settled
 already: mixed TSX+Rust nsh app, full semantic Material 3 expanded to
 M3 Expressive design, a Kotlin/Compose companion app receiving projects
-via a clear pairing QR, and a real phone as the verification target
-(emulator fallback). The prior-art wiring survey and the docs/exports
+via a clear pairing QR, Linux-first portable packaging, a full Scene
+editor in v1, and emulator-first verification (real phone joins later).
+The prior-art wiring survey and the docs/exports
 catalogue harvest have closed — their lessons are folded into the plan.
 The implementation plan an agent follows after the map closes is
 [`docs/PLAN.md`](docs/PLAN.md); the vocabulary is [`CONTEXT.md`](CONTEXT.md);
