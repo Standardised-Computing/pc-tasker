@@ -1,6 +1,11 @@
 # XERJ — reference coding for pc-tasker
 
-> Set up 2026-12-11 (`lane-xerj`). XERJ is the local search engine our
+> Set up 2026-12-11 on `lane-xerj`; folded into `main` via PR #16 the
+> same day, reconciled with the locked facts-only RE boundary
+> (AGENTS.md hard rule 3) and the closed scope ticket (mixed template,
+> bare `app/` scaffold). XERJ is standing dev tooling under the
+> wayfinder map — it supports research/prototype tickets and resolves
+> none of them. XERJ is the local search engine our
 > agents query *before* writing code: this repo and the open-source
 > projects closest to what we are building are indexed on this machine,
 > and an agent retrieves how they solved a problem instead of guessing
@@ -31,8 +36,11 @@ rule lives in `AGENTS.md` §XERJ; this file is the protocol.
    already state exactly, say so and work normally.
 4. **Hard rules still win.** Reference clones are read-only study in
    `.work/ref/` (gitignored): findings recorded in our words, nothing
-   copied into this repo (AGENTS.md hard rule 3). No decompiled Tasker
-   material is involved here at all — these are public repos.
+   copied into this repo (AGENTS.md hard rule 3 — facts-only, locked;
+   see the pmax-tasker-mcp / hermes-tasker caveats in
+   [Reference repos](#reference-repos-closest-first) below). The clones
+   themselves are public repos; Tasker-derived data contained in them
+   is not thereby cleared as evidence.
 
 ## Install
 
@@ -257,7 +265,9 @@ out from under its journal.
 
 First project index: 7 files, 42 records, exit 0, no refused datasets;
 after `docs/XERJ.md` + scripts landed and the project was reindexed:
-10 files, 81 records (docs.count), exit 0 (`status` shows current counts).
+10 files, 81 records (docs.count), exit 0 — a setup-time snapshot from
+before the `app/` scaffold landed on `main`; `status` shows current
+counts (reindex after the fold to refresh the `pc-tasker` corpus).
 Retrieval checks, one per corpus:
 
 | prefix | query (source's own words) | top hit |
@@ -283,7 +293,7 @@ After using XERJ, send the one-shot report (no need to ask):
 --verdict "…"`, or the MCP `xerj_field_report` tool; for a hub corpus,
 `xerj hub feedback <slug> --usefulness 1-5 --found yes|partial|no`.
 Set `XERJ_DISABLE_FEEDBACK=true` to opt out entirely. Setup of this
-lane sent its report on 2026-12-11; verdicts that mention a defect
+PR sent its report on 2026-12-11; verdicts that mention a defect
 above (sparse-scope `def` miss, chip-component first hit) are the
 useful kind.
 

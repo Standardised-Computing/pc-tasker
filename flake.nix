@@ -260,7 +260,7 @@
           shellHook = ''
             echo "pc-tasker dev shell"
             echo "  nsh --version                 # Native Shell CLI ($(nsh --version 2>/dev/null || echo MISSING))"
-            echo "  nix flake check               # smoke-check the pinned nsh"
+            echo "  nix flake check               # smoke-check the pinned nsh + xerj"
             echo "  adb devices                   # phone/emulator for transfer work"
             echo "  xmllint --format <file.prf.xml>   # inspect a Tasker export"
             echo "  scripts/xerj.sh node-up         # XERJ node for reference coding (docs/XERJ.md)"

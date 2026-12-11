@@ -36,7 +36,7 @@ since it is not yet in nixpkgs):
 ```sh
 nix develop            # or: direnv allow   (.envrc uses the flake)
 nsh --version          # pinned Native Shell CLI + Linux runtime
-nix flake check        # smoke-checks the pinned nsh
+nix flake check        # smoke-checks the pinned nsh + xerj binaries
 adb devices            # phone/emulator, for transfer work
 ```
 
