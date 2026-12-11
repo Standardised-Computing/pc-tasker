@@ -1,0 +1,11 @@
+{
+  "name": "pc-tasker",
+  "id": "com.example.pctasker",
+  "version": "1.0.0",
+  "build": 1,
+  "dependencies": {
+    "pc-tasker-native": {
+      "path": "ext/pc-tasker-native"
+    }
+  }
+}

@@ -265,7 +265,7 @@
             echo "  xmllint --format <file.prf.xml>   # inspect a Tasker export"
             echo "  scripts/xerj.sh node-up         # XERJ node for reference coding (docs/XERJ.md)"
             echo "  scripts/xerj.sh search nsh \"<words>\"   # search what we build against"
-            echo "No app exists yet: this repo is at the wayfinder planning stage."
+            echo "app/ is the bare mixed scaffold; still at the wayfinder planning stage."
             echo "The map: https://github.com/Standardised-Computing/pc-tasker/issues/1"
             echo "The plan: docs/PLAN.md — read it before writing code."
             '';

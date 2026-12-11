@@ -17,14 +17,16 @@ that decides scope, the nsh app shape, the Tasker catalogue strategy
 and MCP prototypes, and the deployment/verification contract. Settled
 already: mixed TSX+Rust nsh app, full semantic Material 3 expanded to
 M3 Expressive design, a Kotlin/Compose companion app receiving projects
-via a clear pairing QR, and a real phone as the verification target
-(emulator fallback). The prior-art wiring survey and the docs/exports
+via a clear pairing QR, Linux-first portable packaging, a full Scene
+editor in v1, and emulator-first verification (real phone joins later).
+The prior-art wiring survey and the docs/exports
 catalogue harvest have closed — their lessons are folded into the plan.
 The implementation plan an agent follows after the map closes is
 [`docs/PLAN.md`](docs/PLAN.md); the vocabulary is [`CONTEXT.md`](CONTEXT.md);
 agent working rules are in [`AGENTS.md`](AGENTS.md).
 
-No app code exists yet — by design. The flake, though, is real:
+No product code exists yet — by design; `app/` is only the bare mixed
+nsh scaffold from the closed scope ticket. The flake, though, is real:
 
 ## Development
 
@@ -48,9 +50,10 @@ Map-Tasker, …) are indexed locally so agents search how they solved a
 problem before writing code — protocol in
 [`docs/XERJ.md`](docs/XERJ.md), mechanics in `scripts/xerj.sh`.
 
-When the app template ticket closes, the app itself is scaffolded with
-`nsh init` and run with `nsh run` — never with Tauri or Rune; this
-project deliberately switched its native shell to NSH.
+The app template ticket has closed: `app/` is the bare mixed scaffold
+(`nsh init --template mixed`), run with `nsh run app` — never with
+Tauri or Rune; this project deliberately switched its native shell to
+NSH.
 
 ## The shape of the thing
 

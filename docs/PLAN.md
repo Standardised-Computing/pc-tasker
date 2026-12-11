@@ -3,8 +3,11 @@
 > **Status: draft v1 — updated after the prior-art and catalogue-harvest
 > research tickets closed, and after the requester's T3 Code answers
 > (mixed TSX+Rust template; full semantic M3 expanded to M3 Expressive;
-> Kotlin/Jetpack Compose companion app for QR transfer; real phone
-> primary with emulator fallback).**
+> Kotlin/Jetpack Compose companion app for QR transfer; emulator-first
+> verification with the real phone joining later; Linux-first; full
+> Scene editor in v1; facts-only RE boundary locked; NSH capability
+> receipts landed; scope/template ticket closed — one pc-tasker Project
+> at a time in v1, bare mixed scaffold in `app/`).**
 > This plan is the hand-off document an implementing agent follows _after_
 > the wayfinder map closes. The map (GitHub issue #1,
 > https://github.com/Standardised-Computing/pc-tasker/issues/1) governs:
@@ -71,11 +74,25 @@ These come from the project owner and override any taste you have:
 ## 1. What this is / is not
 
 **Is:** a desktop IDE for writing Tasker automations — a drag-and-drop
-editor for Profiles/Tasks (Scenes per the scope ticket), a typed
+editor for Profiles, Tasks **and Scenes**, a typed
 Catalogue of real Tasker Actions/Events/States, a Termux Script
 workspace, offline validation, round-trip checking against real Tasker,
 transactional deployment to a phone over ADB, and a built-in MCP server
 for coding harnesses.
+
+**v1 scope (settled via T3 Code grilling; scope/template ticket
+closed):** Linux-first with portable NSH APIs (no direct GTK;
+macOS/Windows packaging explicitly later, not v1); **full Scene editor
+in v1** (full Profiles + Tasks + Scenes surfaces; Actions/Events/States
+typed only with Catalogue evidence, Unknown/opaque-preserved otherwise;
+plugin Actions as evidence-templates, Termux:Tasker included, opaque
+passthrough otherwise); verification starts on an **emulator
+provisioned in the flake**, with the real phone (available) joining
+later as the authoritative device target; **one pc-tasker Project open
+at a time** (opening another closes the current one; the Built-in MCP
+and Deployment target that one Project) — multiple Projects, tabs or
+windows explicitly later. Still open: scene element-type coverage
+(Catalogue ticket).
 
 **Is not:** a Tasker replacement, a phone-side runner, a cloud service,
 an account/sync system, or a generic XML editor with a Tasker skin.
@@ -105,9 +122,12 @@ before building — nsh is young):
   crates in `ext/`; a whole app can also be Rust. Our core (XML,
   catalogue, validator, ADB, MCP) is exactly the "needs Rust" part.
   **Template decision: mixed** (TSX UI + Rust core via nshm), chosen
-  by the requester via T3 Code. The scope ticket still formally
-  resolves Scenes/platforms/one-vs-many Projects; do not scaffold
-  `app/` until it closes, but scaffold it as mixed when it does.
+  by the requester via T3 Code and formally closed by the
+  scope/template ticket (Scenes/platforms/one-vs-many Projects resolved
+  in §1 above). `app/` holds the bare mixed scaffold
+  (`nsh init --template mixed`, Rust crate `ext/pc-tasker-native/`),
+  template output only — no product features until the remaining
+  wayfinder tickets close.
 - Packaging is `nsh package --target linux` (a directory + `.tar.gz`
   with a `.desktop` entry). macOS/Windows packaging needs those hosts;
   Linux-first is the plan, portability is kept by staying on stock
@@ -270,10 +290,11 @@ calls mutate the model through the same operations.
   regularly, or refuses to guess. Our Catalogue (§5) is the updatable
   table; keep it that way.
 
-Proposed repo layout (locked by the template/scope ticket):
+Repo layout (template locked by the scope ticket; component layout
+still proposed pending the prototype tickets):
 
 ```
-app/                      # nsh init output (template TBD by ticket)
+app/                      # bare mixed scaffold (nsh init --template mixed)
   App.tsx  nsh.json  tsconfig.json
   src/                    # TSX components: editor, palette, forms, scripts
   ext/pc-tasker-native/   # nshm crate exposing core to TSX (mixed only)
@@ -297,7 +318,7 @@ MyAutomation/
     project.prj.xml
     profiles/*.prf.xml
     tasks/*.tsk.xml
-    scenes/*.scn.xml        # only if the scope ticket includes Scenes
+    scenes/*.scn.xml        # full Scene editor in v1 (settled)
   scripts/
     backup.sh  monitor.py   # Termux Scripts (§9)
   assets/
@@ -444,9 +465,10 @@ prettier.
    bugs here even if level 1 passed — prior art's conformance suite
    caught real default-value bugs (`%priority`, `bosta`, Show Scene
    checkboxes) that no static check can see. Keep before/after pairs
-   in `fixtures/roundtrip/`. Primary target is a **real phone**
-   (confirmed available); an **emulator is the fallback**, provisioned
-   into the flake only if the phone path blocks (test-setup ticket).
+   in `fixtures/roundtrip/`. Verification **starts on an emulator**
+   provisioned in the flake (test-setup ticket); the **real phone**
+   (confirmed available) joins later and is authoritative for
+   device-verified claims. Label every result with its target.
 3. **Runtime (needs the phone):** deploy (§10), run named test Tasks,
    capture results/errors/logs, assert expected variables/output.
    Test descriptions live in the Project's `tests/` so MCP and the GUI
@@ -478,6 +500,13 @@ aids hierarchy):
   read-only from the preserved node — never hidden, never dropped.
 - **Profile editor:** Event/State pickers from the catalogue, Conditions,
   and the Task it runs.
+- **Scene editor (full, in v1):** element palette → drag onto the scene
+  canvas, move/resize, property forms generated from the catalogue's
+  scene-element types (MapTasker's overlay lists them), variable and
+  Task bindings for taps/swipes. Unknown elements are preserved opaque
+  cards, movable but not field-editable. Same custom gesture engine as
+  the task editor, different surface — the drag-drop prototype spikes
+  both.
 - **Script jump:** any Action referencing a Script has "Open Script"
   taking you to §9 with that file loaded. Renaming/moving a Script in
   the Project rewrites its references in the same operation.
@@ -675,8 +704,8 @@ fixes a hole in an earlier one by accident.
 | 0 | Wayfinder map closed: scope, template, catalogue/RE boundary, format, MCP shape, deployment decided; drag-drop + MCP-setup prototypes run | Map issue has no open tickets toward the destination; prototype findings written into tickets |
 | 1 | Rust core: lossless XML parse/serialise for `.tsk/.prf/.prj/.scn.xml`, Project model | Open→save-noop test passes on every fixture; unknown nodes survive |
 | 2 | Catalogue v0 (common Actions/Events/States, evidence-tagged) + static validator (level 1) | `fixtures/invalid/` all fail correctly; catalogue entries cite docs/fixture/device evidence |
-| 3 | nsh app shell in the mixed template: M3/M3-Expressive theme tokens (§2), Project explorer, open/import/export real Tasker files, typed Task/Profile editors (list-based OK here) | A real exported Project from a phone opens, edits, saves, and re-imports into Tasker unchanged in meaning (level 2 spot-check); theme renders light+dark from semantic roles only |
-| 4 | Drag-and-drop Task editor (§8) on the shared model | Palette→canvas nesting/reorder works for If/loops; unknown Actions movable, preserved |
+| 3 | nsh app shell in the mixed template: M3/M3-Expressive theme tokens (§2), Project explorer, open/import/export real Tasker files, typed Task/Profile editors and list-based Scene/element property editors (OK here) | A real exported Project opens, edits, saves, and re-imports into Tasker unchanged in meaning (level 2 spot-check); theme renders light+dark from semantic roles only |
+| 4 | Drag-and-drop Task editor + Scene canvas (§8) on the shared model | Palette→canvas nesting/reorder works for If/loops; scene elements drag/move/resize on canvas; unknown Actions/elements movable, preserved |
 | 5 | Termux Script workspace (§9) + reference management | Create Script, reference it from a Task, rename Script → references follow; missing-Script validation fires |
 | 6 | Deployment (§10): ADB (USB + QR Wi-Fi pairing) + generated Companion, snapshot/persist/read-back/rollback report; QR transfer via the Kotlin Compose companion app | Deploy a fixture Project to a real phone by cable **and** by scanning the QR with the companion app; read-back diff empty, `persisted: true`; break one thing on purpose and watch rollback/report catch it |
 | 7 | Built-in MCP (§11): auto-setup pane + stdio tools (primary) and streamable-HTTP bridge mode over the same model | A fresh harness (pick one per OS in the ticket) drives list→edit→validate→export with the GUI closed-then-open showing the same state |
@@ -718,17 +747,23 @@ at phase 8 — earlier if a phase needs a packaged binary to test with.
 
 The map (issue #1) holds the live ticket list; in prose:
 
-- v1 scope remainder: Scenes in/out, platforms/packaging, plugin
-  depth, one-vs-many Projects. (Template is settled: mixed TSX+Rust.)
+- v1 scope/template — **closed**: mixed TSX+Rust template (bare
+  scaffold in `app/`); Linux-first portable, macOS/Windows packaging
+  later; full Profiles/Tasks/Scenes with evidence-typed
+  Actions/Events/States (plugin evidence-templates incl. Termux:Tasker,
+  opaque otherwise); **one pc-tasker Project open at a time**, multiple
+  Projects/tabs/windows later.
 - Prior-art survey and docs/exports harvest — **closed**; their wiring
   lessons are folded into §§3/5/6/10/11 above.
 - NSH capability check (drag-drop gestures, code editor, subprocess
   `adb`, localhost server, file dialogs, theme tokens, QR rendering)
   — gates editor/MCP/design shapes.
-- Real test-device setup (real phone primary, emulator fallback;
-  Tasker + Termux versions, sample exports).
-- RE boundary text (evidence is in; grilling session locks the rule),
-  catalogue schema + evidence rules, Project format.
+- Real test-device setup (**emulator first**, provisioned in the flake;
+  real phone joins later as authoritative target; versions + sample
+  exports recorded).
+- RE boundary text — **locked** (facts-only, aapt2-first; see §0/§5 and
+  `AGENTS.md` rule 3). Catalogue schema + evidence rules (incl. scene
+  element-type coverage) and Project format remain open.
 - Drag-drop editor prototype; Termux workspace prototype;
   one-click MCP setup prototype.
 - M3/M3-Expressive theme prototype (token mapping onto NSH).
