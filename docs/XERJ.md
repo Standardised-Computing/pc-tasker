@@ -128,7 +128,14 @@ created with, so a state dir first written under xerj's default
 the script passes `http://127.0.0.1:9200`. Same folder + prefix +
 idempotent ids, so `scripts/xerj.sh` detects exactly that abort and
 retries once with `--fresh`; if you drive `xerj` by hand, pass the
-same `--url` spelling every time.
+same `--url` spelling every time. A canonical checkout that moves
+folder (e.g. lane worktree → main checkout after a fold) aborts
+differently — `--prefix … already indexes a different folder` — and
+the script deliberately does not auto-retry that one: pass
+`--replace-prefix` once per prefix (`index-project
+--replace-prefix`, `refs-index --replace-prefix`) to retire the old
+folder's datasets on purpose, since auto-replacing could silently
+retire an index another live checkout still owns.
 
 ## Reference repos (closest first)
 
