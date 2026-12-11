@@ -1,6 +1,10 @@
 # pc-tasker — implementation plan for agents
 
-> **Status: draft v0, written at wayfinder charting time.**
+> **Status: draft v1 — updated after the prior-art and catalogue-harvest
+> research tickets closed, and after the requester's T3 Code answers
+> (mixed TSX+Rust template; full semantic M3 expanded to M3 Expressive;
+> Kotlin/Jetpack Compose companion app for QR transfer; real phone
+> primary with emulator fallback).**
 > This plan is the hand-off document an implementing agent follows _after_
 > the wayfinder map closes. The map (GitHub issue #1,
 > https://github.com/Standardised-Computing/pc-tasker/issues/1) governs:
@@ -40,11 +44,29 @@ These come from the project owner and override any taste you have:
    is never reported as success.
 8. **No full reverse-engineering of Tasker.** The Catalogue (§5) is built
    from official docs/code mappings, real exports, and controlled
-   experiments in Tasker itself. APK inspection (jadx, already in the
-   dev shell) is a scoped tool for specific factual gaps — a parameter
-   id, a default, an enum value — never the primary source, and never a
-   source of code to copy. The exact boundary is a wayfinder ticket;
-   until it closes, record facts with provenance and stop if unsure.
+   experiments in Tasker itself. Research has now quantified this:
+   codes+names are officially solved, ~418 typed Actions seed from
+   Map-Tasker's MIT table, and enums/defaults/version behaviour are
+   closable only by GUI experiments (the only method that found the
+   known default bugs). APK inspection (`aapt2` string-dump first,
+   jadx second — both scoped, jadx already in the dev shell) is
+   justified only for a specific arg-label ambiguity or new-code
+   enumeration, never for enums/defaults/plugins/bulk harvesting, and
+   never as a source of code to copy. The exact boundary text is the
+   "reverse-engineering boundary" ticket; until it closes, record
+   facts with provenance and stop if unsure.
+9. **Design language is Material 3, expanded to M3 Expressive** — full
+   semantic M3 (colour roles, type/shape scales, component states,
+   light/dark, accessibility) on both surfaces: token-mapped onto
+   NSH/GTK on the desktop, literal Compose Material 3 in the Android
+   companion app. M3 Expressive moments are deliberate and few;
+   routine editing surfaces stay calm, accessible, and dense where the
+   work is dense. See §2.
+10. **Phone transfer has a clear-QR path with an Android companion app.**
+    The PC shows a large, theme-independent QR; the Kotlin/Compose
+    companion app scans it and receives the project (§10). QR codes
+    themselves are always black-on-white with a quiet zone — M3 styles
+    the dialog around them, never the modules.
 
 ## 1. What this is / is not
 
@@ -81,11 +103,11 @@ before building — nsh is young):
   on `nsh/base`'s editor unless a prototype proves it inadequate.
 - Rust where it is needed: a TSX app imports Rust through **nshm**
   crates in `ext/`; a whole app can also be Rust. Our core (XML,
-  catalogue, validator, ADB, MCP) is exactly the "needs Rust" part, so
-  the expected shape is the **mixed** template — but the template
-  decision is wayfinder ticket-gated (TSX-only would force the core
-  into JS; pure-Rust would change how the drag-drop UI is written).
-  Do not scaffold `app/` until that ticket closes.
+  catalogue, validator, ADB, MCP) is exactly the "needs Rust" part.
+  **Template decision: mixed** (TSX UI + Rust core via nshm), chosen
+  by the requester via T3 Code. The scope ticket still formally
+  resolves Scenes/platforms/one-vs-many Projects; do not scaffold
+  `app/` until it closes, but scaffold it as mixed when it does.
 - Packaging is `nsh package --target linux` (a directory + `.tar.gz`
   with a `.desktop` entry). macOS/Windows packaging needs those hosts;
   Linux-first is the plan, portability is kept by staying on stock
@@ -106,6 +128,32 @@ Tauri-era draft of this plan):
 | Rust backend in `src-tauri` | Rust crates (§3), exposed via nshm `ext/` if mixed |
 | Monaco Editor | `nsh/base` code editor (verify by prototype) |
 | Separate `tasker-mcp` server | MCP inside the app (§11), same crates |
+
+### Design system: Material 3 + M3 Expressive, on two surfaces
+
+- **Desktop (nsh/GTK 4):** M3 as a *semantic token system* mapped onto
+  NSH. The M3 colour-role set (`primary`/`on-primary` (+ containers),
+  `surface` and its container levels, `onSurfaceVariant`,
+  `outlineVariant`, `error`/`errorContainer`…) becomes the app's theme
+  tokens via `nsh.json` `"theme"` and typed styles — screens reference
+  roles, never literal colours. Type scale and shape scale are tokens
+  too. Light/dark follows the desktop. Components are `nsh/base` views
+  styled to M3 purpose/state semantics (buttons by emphasis, fields
+  with real error states, navigation rail↔bar by width, switches,
+  chips for selection not actions…), while keeping GTK's native text
+  input, focus and accessibility — NSH's platform views are a feature,
+  not a gap to paper over.
+- **M3 Expressive expansion:** a small number of deliberate expressive
+  moments (emphasised primary actions, containment/motion that explains
+  state or hierarchy). Routine, dense editing surfaces stay calm;
+  expression never wins over hierarchy, contrast, target size, or
+  non-colour state cues. Deliberate departures from M3 are written down
+  with reasons (the M3 prototype ticket owns the list).
+- **Android companion app:** literal `androidx.compose.material3` —
+  this is the reference implementation the desktop tokens mirror.
+- The exact token mapping and component coverage are proven by the
+  "M3 Expressive theme in NSH" prototype ticket; until it closes,
+  treat this section as the contract, not a finished token table.
 
 ## 3. Architecture
 
@@ -141,6 +189,22 @@ calls mutate the model through the same operations.
                  pc-tasker Project     Android phone
                  folder on disk (§4)   Tasker + Termux
 ```
+
+**Wiring lessons adopted from prior art** (survey ticket, closed):
+
+- The proven shape is pmaxhogan/tasker-mcp's: core crates do all XML
+  work; the phone-side Companion is a *generated*, dumb, authenticated
+  file/import/run endpoint. Generate the Companion project from
+  sources and unit-test that the committed XML is never stale.
+- MCP transport: **stdio child-process first** (harness spawns us; zero
+  port/token UX), with an in-process streamable-HTTP bridge mode
+  (override80 pattern: loopback-only, timing-safe bearer, token-length
+  floor, body cap) for always-on harnesses. Logs go to stderr —
+  never stdout; a chatty stdio MCP corrupts JSON-RPC.
+- The dead tools all died the same way: hardcoding one Tasker format
+  generation. Every survivor vendors an updatable table, re-extracts
+  regularly, or refuses to guess. Our Catalogue (§5) is the updatable
+  table; keep it that way.
 
 Proposed repo layout (locked by the template/scope ticket):
 
@@ -222,20 +286,46 @@ evidence:
 (Illustrative shape only — the catalogue-format ticket locks the real
 schema. No entry ships with invented values.)
 
-**How entries earn their fields, in order:**
+**How entries earn their fields, in order** (coverage now measured by
+the catalogue-harvest research ticket — codes+names solved officially;
+Events/States have *zero* public typed specs; defaults are the killer
+gap, found only by GUI experiments):
 
 1. Official Tasker documentation and developer code mappings
-   (Action/Event/State codes and names).
-2. Real exports: create the thing in Tasker on a phone, export, read
+   (Action/Event/State codes and names; prose parameter semantics).
+2. Map-Tasker's vendored tables (MIT, with attribution): 418 Actions
+   with arg id/name/type/mandatory, plus its overlay for Events,
+   States, plugins and Scene elements. Seed data, not gospel — its
+   provenance is asserted by its header, so entries still carry the
+   evidence fields below and get device-verified over time.
+3. Real exports: create the thing in Tasker on a phone, export, read
    the XML (`xmllint --format` is your friend). One fixture per
-   confirmed shape.
-3. Controlled experiments: round-trip (§7) each shape; record what
-   Tasker keeps, drops, or normalises.
-4. **Only now**, for a specific field still unknown (internal param id,
-   hidden enum, default): inspect the APK with jadx, scoped to that
-   question. Record the _fact_ and how it was verified; `.work/` stays
-   gitignored; no decompiled code, strings, or layout ever enters this
-   repo. If the RE-boundary ticket has closed, follow it exactly.
+   confirmed shape. Exports give `argN` positions and real values but
+   no labels — pair them with (1)/(2) or a GUI experiment.
+4. Controlled experiments: round-trip (§7) each shape; record what
+   Tasker keeps, drops, or normalises — including **editor defaults
+   separately from spec defaults** (conformance found e.g. Perform
+   Task priority defaulting to `%priority`, not `0`). Rule borrowed
+   verbatim from prior art: *never hand-author an action's argument
+   layout* — build it in the GUI, export, copy.
+5. **Only now**, for a specific field still unknown (an argN→label
+   ambiguity, new beta codes when official mappings lag): `aapt2`
+   string-dump first (labels only — it cannot yield ids/types/enums/
+   defaults; Tasker strings remain joaoapps' property, reproduced
+   only to describe the action set for interoperability), jadx second,
+   scoped to that question. Record the _fact_ and how it was verified;
+   `.work/` stays gitignored; no decompiled code, strings, or layout
+   ever enters this repo. Follow the RE-boundary ticket exactly.
+
+Two further rules from prior art:
+
+- **Plugins are evidence-templates, never synthesised** (hermes-tasker
+  pattern): clone an exact exported Bundle, allowlist specific mutable
+  keys, record `plugintypeid`. Plugin parameters belong to the plugin
+  app's own edit activity, not to Tasker or to us.
+- hermes-tasker's catalogue payloads (via Tasker 6.8 AI Helper system
+  instructions, as claimed there) are a *lead*: verify provenance and
+  contents on a real device before using them as evidence tier 1.
 
 Prior art to study first (licence-check before copying anything —
 studying architecture and formats is the point; check each licence in
@@ -251,9 +341,22 @@ prettier.
 
 ## 6. XML engine rules
 
-- Parse with `quick-xml` (Rust). Keep a lossless representation: typed
-  nodes for catalogue-known shapes, raw preserved nodes for everything
-  else, unknown attributes included.
+- Parse in Rust into a **raw-spelling DOM** (prior art proves the bar:
+  `serialize(parse(s)) === s`, byte-for-byte, preserving attribute
+  order/quoting, entity spellings, BOM and CRLF; edits splice only the
+  changed node). `quick-xml` may do the tokenising only if raw
+  spellings survive; a re-indenting ElementTree-style round-trip
+  (Map-Tasker's approach) is *not* good enough. Typed views for
+  catalogue-known shapes sit over the raw tree; unknown nodes and
+  attributes are preserved verbatim.
+- Two documented format traps, handled from day one: `sr` indices
+  sort lexicographically in the file (`act10` before `act2`) so
+  logical order is the numeric suffix; and inputs may be single-line
+  collapsed autobackups — never assume pretty-printed XML (the
+  failure mode that killed tasker_config_utils).
+- The verifier is two checks (Map-Tasker's `roundtrip.py` design):
+  render→re-parse reaches a fixed point, and untouched objects are
+  byte-identical after a save.
 - Serialise back to Tasker's shapes: `.tsk.xml`, `.prf.xml`,
   `.prj.xml`, `.scn.xml`, full backups. Preserve ids Tasker assigned.
 - Non-negotiable test: **open → save with no edits → byte-compare
@@ -271,9 +374,15 @@ prettier.
    Runs on every change; `fixtures/invalid/` must all fail for the
    stated reason.
 2. **Conformance (needs a phone/emulator with Tasker):** import our
-   export into Tasker → export again → parse → diff against intent.
-   Silently dropped/normalised fields are bugs here even if level 1
-   passed. Keep before/after pairs in `fixtures/roundtrip/`.
+   export into Tasker → export again → parse → diff against intent,
+   including GUI-agreement checks (create in the GUI ↔ build in the
+   model, both directions). Silently dropped/normalised fields are
+   bugs here even if level 1 passed — prior art's conformance suite
+   caught real default-value bugs (`%priority`, `bosta`, Show Scene
+   checkboxes) that no static check can see. Keep before/after pairs
+   in `fixtures/roundtrip/`. Primary target is a **real phone**
+   (confirmed available); an **emulator is the fallback**, provisioned
+   into the flake only if the phone path blocks (test-setup ticket).
 3. **Runtime (needs the phone):** deploy (§10), run named test Tasks,
    capture results/errors/logs, assert expected variables/output.
    Test descriptions live in the Project's `tests/` so MCP and the GUI
@@ -285,7 +394,12 @@ which fixture/device. "Valid XML" alone proves almost nothing.
 
 ## 8. Visual editor (drag-and-drop)
 
-Built with stock nsh TSX (`nsh`, `nsh/base`, `nsh/desktop`):
+Built with stock nsh TSX (`nsh`, `nsh/base`, `nsh/desktop`), styled
+through the §2 Material 3 token system (semantic roles only — primary
+actions distinguishable from secondary/destructive, real focus/hover/
+pressed/disabled/error states, AA contrast with non-colour cues;
+M3 Expressive restraint: calm surfaces, expressive only where it
+aids hierarchy):
 
 - **Project explorer:** Projects → Profiles → Tasks → Scripts, with
   reference status (missing Task, missing Script, unknown Action).
@@ -338,25 +452,72 @@ Order of transports (first reliable one wins):
 1. **ADB over USB** — development default. `adb` from the dev shell /
    app's bundled calls; device discovery lists serials, never guesses
    when several are attached.
-2. **ADB over Wi-Fi** — same flow, `adb connect` first.
+2. **QR-paired ADB over Wi-Fi** — no app needed: the PC renders a
+   clear QR (`WIFI:T:ADB;S:<instance>;P:<password>;;`), the user scans
+   it with stock Android Settings (Wireless debugging → Pair with QR
+   code), and the Rust core discovers/pairs/connects via
+   `_adb-tls-pairing._tcp` / `adb mdns services` (AOSP ADB Wi-Fi 2.0
+   pattern). This QR and the companion-app QR below are distinct
+   flows with distinct UI copy — never confuse them.
 3. **Companion HTTP** — the Companion Tasker project (§3) exposes
    safe, scoped endpoints; the PC reaches it via `adb forward`
-   (USB-local, no LAN exposure by default).
+   (USB-local, no LAN exposure by default). Prior-art hardening,
+   adopted: the Companion is **generated from sources** with a
+   stale-XML test; auth is dispatcher-enforced loopback + a 64-hex
+   bearer token from a token file, because Tasker's HTTP server binds
+   all interfaces with no bind setting. Never default-bind a LAN IP.
+4. **QR + Android companion app** — no cable, no ADB authorisation
+   dance: PC shows a per-session pairing QR, the Kotlin/Compose
+   companion app scans it, downloads the project from the PC's
+   short-lived transfer server, verifies it, and hands it to Tasker.
+   Detailed below.
 
 **The flow is transactional:**
 
-1. Snapshot/backup the phone's current Tasker config (and note Tasker's
-   editor-vs-running config split: changes must be explicitly persisted
-   or they evaporate — read back, always).
-2. Validate the Project on the PC (level 1; level 2 if a device is in
-   the loop).
-3. Transfer XML + Scripts; import into Tasker; install/refresh the
-   Companion if needed.
+1. Snapshot the phone's current Tasker config before any mutation
+   (keep the newest ~20; warn that snapshots contain secrets).
+2. **Persist awareness, always:** Tasker holds an Active (running)
+   config and a Passive (editor) config. Imports change only Active,
+   are **lost on restart**, and a stale open editor overwrites them on
+   save — confirmed independently by three prior-art projects. So:
+   validate on the PC (level 1; level 2 if a device is in the loop),
+   transfer XML + Scripts, import, then **persist explicitly**
+   (editor save via ADB/uiautomator ~25 s on an unlocked screen, with
+   clear manual fallback instructions). Every result reports
+   `persisted: true/false` — never imply persistence you didn't do.
+3. Install/refresh the generated Companion if needed (its version and
+   token are part of the report).
 4. **Read the config back** through the Companion/ADB and compare
-   against intent (ids, Actions, Script files + hashes).
-5. Report per-item success/failure; on mismatch offer/perform rollback
-   to the snapshot. UI and MCP both show this report; neither may show
-   a bare green tick for "copied".
+   against intent (ids, Actions, Script files + hashes), keeping
+   “could not ask the device” (unknown) strictly distinct from
+   “asked, and it isn't there” (absent).
+5. Report per-item success/failure **and** persistence; on mismatch
+   offer/perform rollback to the snapshot. UI and MCP both show this
+   report; neither may show a bare green tick for "copied".
+
+**QR transfer + Android companion app** (Kotlin/Jetpack Compose,
+Material 3 — chosen over an NSH Android app; no prior art exists, so
+the QR-transfer prototype ticket owns the details):
+
+- _PC side:_ “Send to phone” opens an M3 dialog with one large,
+  centred, high-error-correction QR — black-on-white with quiet zone
+  regardless of theme/dark mode — encoding a per-session payload
+  (PC address, session id, token, expiry). It lives only while the
+  session is open, regenerates per session, and shows a short manual
+  entry code as a camera fallback. If the companion app is missing,
+  the same dialog offers its install path (decide: PC-hosted APK over
+  LAN vs release URL).
+- _Server side:_ short-lived, token-gated transfer server serving the
+  project package (Tasker XML + Scripts + manifest) with hashes.
+  The pairing QR is the bearer secret for that session — treat its
+  lifetime and LAN exposure accordingly (deployment ticket locks the
+  exact posture).
+- _Phone side:_ the Compose app scans → connects → downloads →
+  verifies manifest/hashes → shows a per-item M3 result → hands off
+  to Tasker (import intent with human confirmation and/or staging
+  where the Companion project picks files up — prototype decides).
+  Receiving files is **not** Tasker accepting them: the persist +
+  read-back steps above still run and are reported through the app.
 
 Device prerequisites the app checks and explains (never silently
 assumes): Tasker installed + version in catalogue range, Termux and the
@@ -391,6 +552,22 @@ no hand-edited JSON.
   and trigger 2–3 when a device is connected), import/export Tasker
   XML, run a Project test, and Deployment — with Deployment behind an
   explicit confirmable step, never a silent side effect of an edit.
+  Two prior-art lessons are baked in: keep **raw-XML tools alongside
+  structured ones** (`get_*_xml` / `import_xml` — unknowns stay raw,
+  and agents must not be able to strip them), and run throwaway work
+  through a scratch task (`run_actions`) instead of whole-config
+  imports. Keep the `#mcp`-comment per-task tool convention from
+  dceluis/tasker-mcp (JSON args in `%par1` + `MCP#parse_args`) as a
+  compat surface. Safety model to adopt: write allowlists judged by
+  the object's *current* project (scope can't be widened by moving
+  things), config-import as a separately-gated capability, snapshot
+  ids surfaced in every mutation result, `persisted` reported.
+- **Transports:** stdio child-process is the primary, zero-config
+  mode (harness spawns the app binary with `--mcp`; logs to stderr
+  only). The always-on mode is the in-process streamable-HTTP bridge
+  pattern: loopback-only, timing-safe bearer check with a
+  token-length floor, request body cap — the token comes from the
+  same per-install token file the settings pane manages.
 - **Unknowns stay unknown through MCP too:** tools return preserved
   raw nodes for unsupported Actions; an agent editing a Task must not
   be able to accidentally strip them. Round-trip (§6) tests run through
@@ -426,11 +603,11 @@ fixes a hole in an earlier one by accident.
 | 0 | Wayfinder map closed: scope, template, catalogue/RE boundary, format, MCP shape, deployment decided; drag-drop + MCP-setup prototypes run | Map issue has no open tickets toward the destination; prototype findings written into tickets |
 | 1 | Rust core: lossless XML parse/serialise for `.tsk/.prf/.prj/.scn.xml`, Project model | Open→save-noop test passes on every fixture; unknown nodes survive |
 | 2 | Catalogue v0 (common Actions/Events/States, evidence-tagged) + static validator (level 1) | `fixtures/invalid/` all fail correctly; catalogue entries cite docs/fixture/device evidence |
-| 3 | nsh app shell: Project explorer, open/import/export real Tasker files, typed Task/Profile editors (list-based OK here) | A real exported Project from a phone opens, edits, saves, and re-imports into Tasker unchanged in meaning (level 2 spot-check) |
+| 3 | nsh app shell in the mixed template: M3/M3-Expressive theme tokens (§2), Project explorer, open/import/export real Tasker files, typed Task/Profile editors (list-based OK here) | A real exported Project from a phone opens, edits, saves, and re-imports into Tasker unchanged in meaning (level 2 spot-check); theme renders light+dark from semantic roles only |
 | 4 | Drag-and-drop Task editor (§8) on the shared model | Palette→canvas nesting/reorder works for If/loops; unknown Actions movable, preserved |
 | 5 | Termux Script workspace (§9) + reference management | Create Script, reference it from a Task, rename Script → references follow; missing-Script validation fires |
-| 6 | Deployment (§10): ADB + Companion, backup/read-back/rollback report | Deploy a fixture Project to a real phone; read-back diff empty; break one thing on purpose and watch rollback/report catch it |
-| 7 | Built-in MCP (§11): auto-setup pane + tools over the same model | A fresh harness (pick one per OS in the ticket) drives list→edit→validate→export with the GUI closed-then-open showing the same state |
+| 6 | Deployment (§10): ADB (USB + QR Wi-Fi pairing) + generated Companion, snapshot/persist/read-back/rollback report; QR transfer via the Kotlin Compose companion app | Deploy a fixture Project to a real phone by cable **and** by scanning the QR with the companion app; read-back diff empty, `persisted: true`; break one thing on purpose and watch rollback/report catch it |
+| 7 | Built-in MCP (§11): auto-setup pane + stdio tools (primary) and streamable-HTTP bridge mode over the same model | A fresh harness (pick one per OS in the ticket) drives list→edit→validate→export with the GUI closed-then-open showing the same state |
 | 8 | Runtime testing/debug (level 3): Project tests, run-on-phone, log/result capture in GUI + MCP | A Project test fails on the phone and both front doors show the same failure with the Tasker error text |
 
 Packaging (`nsh package --target linux`), README screenshots, and a
@@ -460,21 +637,32 @@ at phase 8 — earlier if a phase needs a packaged binary to test with.
 7. Prefer the smallest change that closes the ticket. No Tauri/Rune/
    webview remnants, no second MCP server, no cloud anything — if you
    think you need one, that's a new ticket, not a unilateral decision.
+8. Design through semantic M3 roles (§2), never literal colours in
+   screens; M3 Expressive stays deliberate and calm on editing
+   surfaces. QR codes are always black-on-white, large, with quiet
+   zone — theme never touches the modules.
 
 ## 15. Open decisions (wayfinder tickets own these)
 
 The map (issue #1) holds the live ticket list; in prose:
 
-- v1 scope + nsh template (TSX / mixed / Rust) — gates all scaffolding.
-- Prior-art survey (formats, licences, reuse vs learn) and the
-  docs-vs-exports catalogue harvest — gates the RE boundary.
+- v1 scope remainder: Scenes in/out, platforms/packaging, plugin
+  depth, one-vs-many Projects. (Template is settled: mixed TSX+Rust.)
+- Prior-art survey and docs/exports harvest — **closed**; their wiring
+  lessons are folded into §§3/5/6/10/11 above.
 - NSH capability check (drag-drop gestures, code editor, subprocess
-  `adb`, localhost server, file dialogs) — gates editor/MCP shapes.
-- Real test-device setup (Tasker + Termux versions, sample exports).
-- RE boundary, catalogue schema + evidence rules, Project format.
+  `adb`, localhost server, file dialogs, theme tokens, QR rendering)
+  — gates editor/MCP/design shapes.
+- Real test-device setup (real phone primary, emulator fallback;
+  Tasker + Termux versions, sample exports).
+- RE boundary text (evidence is in; grilling session locks the rule),
+  catalogue schema + evidence rules, Project format.
 - Drag-drop editor prototype; Termux workspace prototype;
   one-click MCP setup prototype.
-- Deployment/verification contract (what "verified" requires per level).
+- M3/M3-Expressive theme prototype (token mapping onto NSH).
+- QR transfer + Kotlin companion app prototype.
+- Deployment/verification contract (what "verified" requires per level,
+  incl. the persist step and QR-session security posture).
 
 Until those close, this file is the best current plan — follow §0 and
 §5–§7 strictly, and treat §3/§8/§11 layouts as proposals to confirm,

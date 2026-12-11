@@ -25,9 +25,15 @@ before the app is built.
 - **nsh (Native Shell, https://nsh.dev/)** is the desktop shell. Not
   Tauri, not Rune, not Electron/webview. TSX components + signals,
   `nsh/base` components (incl. the code editor), GTK 4 on Linux.
-- Rust core crates exposed to TSX via nshm (`ext/`) if the mixed
-  template wins — that decision is a ticket; until it closes, do not
-  scaffold `app/`.
+- Rust core crates exposed to TSX via nshm (`ext/`) — **mixed template
+  decided** (requester, via T3 Code); do not scaffold `app/` until the
+  scope ticket closes, then scaffold it as mixed.
+- **Design: full semantic Material 3, expanded to M3 Expressive** in
+  both front ends — NSH/GTK via semantic theme tokens on desktop,
+  literal Compose Material 3 in the Android companion app.
+- **Android companion app: Kotlin/Jetpack Compose** (small receiver
+  app for QR transfer), a separate codebase from the nsh app; not
+  scaffolded until the QR-transfer prototype/deployment tickets say where it lives.
 - Dev environment is the repo **nix flake** only: `nix develop` or
   direnv (`.envrc`). nsh is pinned in `flake.nix` from the upstream
   release tarball (not in nixpkgs yet). Bump version+hash together.
@@ -72,3 +78,8 @@ not evidence, especially deployment claims (see below).
 7. **One ticket per session; update the plan when a decision changes
    it.** If a ticket answer contradicts `docs/PLAN.md`, the ticket wins
    and the plan is updated in the same change.
+8. **M3 through semantic roles only** — no literal screen colours, no
+   colour-only state. QR codes stay large, black-on-white, quiet-zoned;
+   theme never touches the modules. Deployment reports include
+   `persisted` (Active-only imports evaporate on restart — see
+   `docs/PLAN.md` §10).

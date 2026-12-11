@@ -14,8 +14,13 @@ can drive the same project model as the drag-and-drop GUI.
 ([issue #1](https://github.com/Standardised-Computing/pc-tasker/issues/1))
 that decides scope, the nsh app shape, the Tasker catalogue strategy
 (including how little reverse-engineering we actually need), the editor
-and MCP prototypes, and the deployment/verification contract. The
-implementation plan an agent follows after the map closes is
+and MCP prototypes, and the deployment/verification contract. Settled
+already: mixed TSX+Rust nsh app, full semantic Material 3 expanded to
+M3 Expressive design, a Kotlin/Compose companion app receiving projects
+via a clear pairing QR, and a real phone as the verification target
+(emulator fallback). The prior-art wiring survey and the docs/exports
+catalogue harvest have closed — their lessons are folded into the plan.
+The implementation plan an agent follows after the map closes is
 [`docs/PLAN.md`](docs/PLAN.md); the vocabulary is [`CONTEXT.md`](CONTEXT.md);
 agent working rules are in [`AGENTS.md`](AGENTS.md).
 
@@ -51,8 +56,15 @@ project deliberately switched its native shell to NSH.
   preserved verbatim, never dropped.
 - **Termux workspace** — `.sh`/`.py` scripts as project files, managed
   references from Actions, deployment to `~/.termux/tasker/`.
-- **Verified deployment** — backup → transfer (ADB) → import into
-  Tasker → read back → compare → report or roll back.
+- **Verified deployment** — snapshot → transfer (ADB, QR-paired Wi-Fi,
+  or the companion app) → import into Tasker → persist → read back →
+  compare → report or roll back.
+- **Clear QR phone transfer** — scan a large pairing QR with the
+  Kotlin/Compose Material 3 companion app and the project lands on the
+  phone — no cable, no ADB authorisation dance (ADB paths still work).
+- **Material 3 / M3 Expressive design** — semantic M3 tokens and
+  components on desktop (NSH/GTK) and in the companion app (Compose),
+  light and dark.
 - **Built-in MCP** — the app detects installed harnesses (OpenCode,
   Claude Code, Codex, Pi, …), writes their MCP config for them, and
   serves the same project model over localhost. Nothing extra to install.

@@ -46,8 +46,32 @@ editing session that resolves a term updates this file inline.
   an Action field.
 - **Companion** — the small Tasker project we install _on the phone_ so the
   PC app can talk to Tasker over HTTP (safe settings, a local HTTP server,
-  file access): the same idea as tasker-mcp's phone-side project. The PC
-  app must be able to set the Companion up itself; the user never hand-builds it.
+  file access): the same idea as tasker-mcp's phone-side project. Ours is
+  **generated from sources** (with a stale-XML test), never hand-built by
+  the user. Not to be confused with the **Companion app**.
+- **Companion app** — a small, separate Android app (Kotlin/Jetpack
+  Compose, Material 3) whose job is receiving projects: the user scans a
+  **Pairing QR** with it, it downloads the Project package from the PC,
+  verifies it, and hands it to Tasker. It is a receiver, not an editor,
+  and receiving files is not the same as Tasker accepting them.
+- **Pairing QR** — the large, theme-independent QR the PC shows for a
+  transfer session (companion-app pairing), distinct from the stock
+  Android *wireless-debugging* QR used to pair ADB over Wi-Fi with no app
+  at all. QR modules are always black-on-white with a quiet zone.
+- **Transfer session** — the short-lived, token-gated window during which
+  the PC's transfer server serves one Project package to the companion
+  app. The Pairing QR is its bearer secret.
+- **Persisted** — of an import/deployment: Tasker has saved it into _both_
+  its Active (running) and Passive (editor) configurations. Imports alone
+  change only Active and are lost on restart (and overwritten by a stale
+  open editor), so every deployment reports `persisted` explicitly.
+- **M3 / M3 Expressive theme** — the design system for both surfaces:
+  full semantic Material 3 colour/type/shape/component tokens (mapped
+  onto NSH theme tokens on desktop — M3 on desktop is semantics, not
+  literal Compose components — and literal Compose Material 3 in the
+  companion app), expanded with a few deliberate M3 Expressive moments.
+  Screens use semantic roles (`surface`, `onSurface`, `primary`…),
+  never literal colours.
 - **Deployment** — transferring a pc-tasker Project to a phone _and proving
   Tasker accepted and persisted it_: backup → transfer → import → read
   back → compare → report or roll back. Copying a file is not a Deployment.
