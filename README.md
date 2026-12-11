@@ -36,13 +36,19 @@ since it is not yet in nixpkgs):
 ```sh
 nix develop            # or: direnv allow   (.envrc uses the flake)
 nsh --version          # pinned Native Shell CLI + Linux runtime
-nix flake check        # smoke-checks the pinned nsh
+nix flake check        # smoke-checks the pinned nsh + xerj binaries
 adb devices            # phone/emulator, for transfer work
 ```
 
 Inside the shell you also get the Rust toolchain (the Tasker core will
 be Rust, exposed to TSX), `jadx` for the ticket-gated catalogue
 questions, and `xmllint` for inspecting Tasker XML exports.
+
+Reference coding runs on a pinned [XERJ](https://xerj.org) too: this
+repo and shallow clones of the closest prior art (nsh, tasker-mcp,
+Map-Tasker, …) are indexed locally so agents search how they solved a
+problem before writing code — protocol in
+[`docs/XERJ.md`](docs/XERJ.md), mechanics in `scripts/xerj.sh`.
 
 The app template ticket has closed: `app/` is the bare mixed scaffold
 (`nsh init --template mixed`), run with `nsh run app` — never with
