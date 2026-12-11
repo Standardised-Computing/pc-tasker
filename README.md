@@ -25,7 +25,8 @@ The implementation plan an agent follows after the map closes is
 [`docs/PLAN.md`](docs/PLAN.md); the vocabulary is [`CONTEXT.md`](CONTEXT.md);
 agent working rules are in [`AGENTS.md`](AGENTS.md).
 
-No app code exists yet — by design. The flake, though, is real:
+No product code exists yet — by design; `app/` is only the bare mixed
+nsh scaffold from the closed scope ticket. The flake, though, is real:
 
 ## Development
 
@@ -43,9 +44,10 @@ Inside the shell you also get the Rust toolchain (the Tasker core will
 be Rust, exposed to TSX), `jadx` for the ticket-gated catalogue
 questions, and `xmllint` for inspecting Tasker XML exports.
 
-When the app template ticket closes, the app itself is scaffolded with
-`nsh init` and run with `nsh run` — never with Tauri or Rune; this
-project deliberately switched its native shell to NSH.
+The app template ticket has closed: `app/` is the bare mixed scaffold
+(`nsh init --template mixed`), run with `nsh run app` — never with
+Tauri or Rune; this project deliberately switched its native shell to
+NSH.
 
 ## The shape of the thing
 

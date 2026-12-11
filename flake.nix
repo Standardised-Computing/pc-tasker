@@ -178,7 +178,7 @@
             echo "  nix flake check               # smoke-check the pinned nsh"
             echo "  adb devices                   # phone/emulator for transfer work"
             echo "  xmllint --format <file.prf.xml>   # inspect a Tasker export"
-            echo "No app exists yet: this repo is at the wayfinder planning stage."
+            echo "app/ is the bare mixed scaffold; still at the wayfinder planning stage."
             echo "The map: https://github.com/Standardised-Computing/pc-tasker/issues/1"
             echo "The plan: docs/PLAN.md — read it before writing code."
             '';

@@ -33,7 +33,9 @@ editing session that resolves a term updates this file inline.
 - **pc-tasker Project** — a folder on the PC holding one user's automation
   work: exported Tasker XML (`tasker/`), Termux **Scripts** (`scripts/`),
   assets, a manifest and tests. It is our container format; Tasker's own
-  formats stay exactly as Tasker exports them inside it.
+  formats stay exactly as Tasker exports them inside it. v1 opens **one
+  pc-tasker Project at a time** (the Built-in MCP and Deployment target
+  it); multiple Projects/tabs/windows are later.
 - **Catalogue** — our versioned, evidence-tagged database of what Tasker
   Actions / Events / States exist and what fields each takes (types,
   required vs optional, enums, defaults, Tasker version range, plugin

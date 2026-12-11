@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "pc-tasker-native",
+      "version": "0.1.0",
+      "path": "ext/pc-tasker-native",
+      "module": "pc-tasker-native"
+    }
+  ]
+}

@@ -26,8 +26,9 @@ before the app is built.
   Tauri, not Rune, not Electron/webview. TSX components + signals,
   `nsh/base` components (incl. the code editor), GTK 4 on Linux.
 - Rust core crates exposed to TSX via nshm (`ext/`) — **mixed template
-  decided** (requester, via T3 Code); do not scaffold `app/` until the
-  scope ticket closes, then scaffold it as mixed.
+  decided and closed** by the scope ticket (requester, via T3 Code);
+  `app/` holds the bare mixed scaffold, no product features yet. v1 is
+  Linux-first portable-only, opens one pc-tasker Project at a time.
 - **Design: full semantic Material 3, expanded to M3 Expressive** in
   both front ends — NSH/GTK via semantic theme tokens on desktop,
   literal Compose Material 3 in the Android companion app.

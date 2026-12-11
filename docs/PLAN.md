@@ -6,7 +6,8 @@
 > Kotlin/Jetpack Compose companion app for QR transfer; emulator-first
 > verification with the real phone joining later; Linux-first; full
 > Scene editor in v1; facts-only RE boundary locked; NSH capability
-> receipts landed).**
+> receipts landed; scope/template ticket closed — one pc-tasker Project
+> at a time in v1, bare mixed scaffold in `app/`).**
 > This plan is the hand-off document an implementing agent follows _after_
 > the wayfinder map closes. The map (GitHub issue #1,
 > https://github.com/Standardised-Computing/pc-tasker/issues/1) governs:
@@ -79,13 +80,18 @@ workspace, offline validation, round-trip checking against real Tasker,
 transactional deployment to a phone over ADB, and a built-in MCP server
 for coding harnesses.
 
-**v1 scope (settled via T3 Code grilling):** Linux-first with portable
-NSH APIs (no direct GTK; macOS/Windows packaging later); **full Scene
-editor in v1**; plugin Actions as evidence-templates (Termux:Tasker
-included) with opaque passthrough otherwise; verification starts on an
-**emulator provisioned in the flake**, with the real phone (available)
-joining later as the authoritative device target. Still open: one vs
-many Projects open at once (scope ticket), scene element-type coverage
+**v1 scope (settled via T3 Code grilling; scope/template ticket
+closed):** Linux-first with portable NSH APIs (no direct GTK;
+macOS/Windows packaging explicitly later, not v1); **full Scene editor
+in v1** (full Profiles + Tasks + Scenes surfaces; Actions/Events/States
+typed only with Catalogue evidence, Unknown/opaque-preserved otherwise;
+plugin Actions as evidence-templates, Termux:Tasker included, opaque
+passthrough otherwise); verification starts on an **emulator
+provisioned in the flake**, with the real phone (available) joining
+later as the authoritative device target; **one pc-tasker Project open
+at a time** (opening another closes the current one; the Built-in MCP
+and Deployment target that one Project) — multiple Projects, tabs or
+windows explicitly later. Still open: scene element-type coverage
 (Catalogue ticket).
 
 **Is not:** a Tasker replacement, a phone-side runner, a cloud service,
@@ -116,9 +122,12 @@ before building — nsh is young):
   crates in `ext/`; a whole app can also be Rust. Our core (XML,
   catalogue, validator, ADB, MCP) is exactly the "needs Rust" part.
   **Template decision: mixed** (TSX UI + Rust core via nshm), chosen
-  by the requester via T3 Code. The scope ticket still formally
-  resolves Scenes/platforms/one-vs-many Projects; do not scaffold
-  `app/` until it closes, but scaffold it as mixed when it does.
+  by the requester via T3 Code and formally closed by the
+  scope/template ticket (Scenes/platforms/one-vs-many Projects resolved
+  in §1 above). `app/` holds the bare mixed scaffold
+  (`nsh init --template mixed`, Rust crate `ext/pc-tasker-native/`),
+  template output only — no product features until the remaining
+  wayfinder tickets close.
 - Packaging is `nsh package --target linux` (a directory + `.tar.gz`
   with a `.desktop` entry). macOS/Windows packaging needs those hosts;
   Linux-first is the plan, portability is kept by staying on stock
@@ -281,10 +290,11 @@ calls mutate the model through the same operations.
   regularly, or refuses to guess. Our Catalogue (§5) is the updatable
   table; keep it that way.
 
-Proposed repo layout (locked by the template/scope ticket):
+Repo layout (template locked by the scope ticket; component layout
+still proposed pending the prototype tickets):
 
 ```
-app/                      # nsh init output (template TBD by ticket)
+app/                      # bare mixed scaffold (nsh init --template mixed)
   App.tsx  nsh.json  tsconfig.json
   src/                    # TSX components: editor, palette, forms, scripts
   ext/pc-tasker-native/   # nshm crate exposing core to TSX (mixed only)
@@ -737,9 +747,12 @@ at phase 8 — earlier if a phase needs a packaged binary to test with.
 
 The map (issue #1) holds the live ticket list; in prose:
 
-- v1 scope remainder: one-vs-many Projects open at once. (Settled:
-  mixed TSX+Rust template; Linux-first portable; full Scene editor;
-  plugin evidence-templates incl. Termux:Tasker in v1.)
+- v1 scope/template — **closed**: mixed TSX+Rust template (bare
+  scaffold in `app/`); Linux-first portable, macOS/Windows packaging
+  later; full Profiles/Tasks/Scenes with evidence-typed
+  Actions/Events/States (plugin evidence-templates incl. Termux:Tasker,
+  opaque otherwise); **one pc-tasker Project open at a time**, multiple
+  Projects/tabs/windows later.
 - Prior-art survey and docs/exports harvest — **closed**; their wiring
   lessons are folded into §§3/5/6/10/11 above.
 - NSH capability check (drag-drop gestures, code editor, subprocess
